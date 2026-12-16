@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | AI Smart Banking Security</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar d-flex flex-column justify-content-between">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-4 px-2">
+        <i class="bi bi-shield-check fs-3 text-primary"></i>
+        <div>
+          <div class="fw-bold lh-1">FinGuard AI</div>
+          <small class="text-secondary">Smart Banking Ops</small>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#overview" class="nav-pill-link active"><i class="bi bi-speedometer2"></i> Overview</a>
+        <a href="#transactions-section" class="nav-pill-link"><i class="bi bi-arrow-left-right"></i> Transactions & AI</a>
+        <a href="#iot-section" class="nav-pill-link"><i class="bi bi-cpu"></i> ATM IoT Security</a>
+        <a href="#blockchain-section" class="nav-pill-link"><i class="bi bi-link-45deg"></i> Blockchain Ledger</a>
+        <a href="#alerts-section" class="nav-pill-link"><i class="bi bi-bell"></i> Security Alerts</a>
+      </nav>
+    </div>
+
+    <div class="p-2 border-top border-secondary-subtle">
+      <div class="small text-secondary mb-1">Signed in as</div>
+      <div id="userBadge" class="fw-semibold small text-white mb-2">—</div>
+      <button id="logoutBtn" class="btn btn-outline-danger btn-sm w-100">
+        <i class="bi bi-box-arrow-left me-1"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="d-flex align-items-center gap-2">
+        <button id="menuToggle" class="btn btn-outline-secondary btn-sm d-lg-none">
+          <i class="bi bi-list"></i>
+        </button>
+        <div>
+          <h4 class="fw-bold mb-0">Smart Banking & Fraud Security Dashboard</h4>
+          <small class="text-secondary">Synthetic Academic Prototype · Real-time AI, IoT & Blockchain Telemetry</small>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge bg-dark border border-secondary px-3 py-2">
+          <span id="aiDot" class="status-dot dot-amber"></span>AI Service: <span id="aiStatusText">Checking</span>
+        </span>
+        <span class="badge bg-dark border border-secondary px-3 py-2">
+          <span id="bcDot" class="status-dot dot-amber"></span>Blockchain: <span id="bcStatusText">Checking</span>
+        </span>
+        <button id="refreshBtn" class="btn btn-primary btn-sm">
+          <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <div id="globalNotice" class="alert alert-warning d-none small"></div>
+
+    <!-- KPI Cards -->
+    <section id="overview" class="row g-3 mb-4">
+      <div class="col-6 col-xl">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Transactions</div>
+          <div id="kpiTotal" class="kpi-value text-white">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl">
+        <div class="kpi-card">
+          <div class="kpi-label">Legitimate</div>
+          <div id="kpiLegit" class="kpi-value text-success">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl">
+        <div class="kpi-card">
+          <div class="kpi-label">Suspicious</div>
+          <div id="kpiSuspicious" class="kpi-value text-danger">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl">
+        <div class="kpi-card">
+          <div class="kpi-label">Fraud Detection %</div>
+          <div id="kpiFraudPct" class="kpi-value text-warning">0%</div>
+        </div>
+      </div>
+      <div class="col-12 col-xl">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Value (INR)</div>
+          <div id="kpiTotalValue" class="kpi-value text-info">₹0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts + Recent Suspicious -->
+    <section class="row g-3 mb-4">
+      <div class="col-lg-4">
+        <div class="fintech-card p-3 h-100">
+          <h6 class="fw-semibold mb-3">Legitimate vs Suspicious Split</h6>
+          <div style="height: 240px;">
+            <canvas id="fraudSplitChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="fintech-card p-3 h-100">
+          <h6 class="fw-semibold mb-3">Recent Transaction AI Risk Scores</h6>
+          <div style="height: 240px;">
+            <canvas id="riskBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="fintech-card p-3 h-100">
+          <h6 class="fw-semibold mb-3"><i class="bi bi-exclamation-triangle text-danger me-1"></i> Recent Suspicious Activity</h6>
+          <div id="recentSuspiciousList" class="small text-secondary">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transactions & AI Simulator -->
+    <section id="transactions-section" class="fintech-card p-3 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-semibold mb-0">Banking Transactions & AI Risk Scoring</h5>
+          <small class="text-secondary">
+            Note: ML risk scores are probabilistic indicators and do not guarantee fraud detection.
+          </small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="simLegitBtn" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Simulate Normal Txn
+          </button>
+          <button id="simFraudBtn" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-bug me-1"></i> Simulate High-Risk Txn
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Transaction Test Form -->
+      <form id="customTxnForm" class="row g-2 mb-3 p-3 rounded border border-secondary-subtle bg-dark bg-opacity-50">
+        <div class="col-md-2">
+          <input type="text" id="txCustomer" class="form-control form-control-sm form-control-dark" value="CUST-SYN-501" placeholder="Customer ID" required />
+        </div>
+        <div class="col-md-2">
+          <input type="number" id="txAmount" class="form-control form-control-sm form-control-dark" value="145000" min="1" placeholder="Amount (INR)" required />
+        </div>
+        <div class="col-md-2">
+          <input type="text" id="txLocation" class="form-control form-control-sm form-control-dark" value="Moscow, RU" placeholder="Location" required />
+        </div>
+        <div class="col-md-2">
+          <select id="txCategory" class="form-select form-select-sm form-select-dark">
+            <option value="WIRE_TRANSFER">WIRE_TRANSFER</option>
+            <option value="ELECTRONICS">ELECTRONICS</option>
+            <option value="GROCERY">GROCERY</option>
+            <option value="RETAIL">RETAIL</option>
+            <option value="TRAVEL">TRAVEL</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select id="txIntl" class="form-select form-select-sm form-select-dark">
+            <option value="true">International: Yes</option>
+            <option value="false">International: No</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary btn-sm w-100">Analyze & Submit</button>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-dark-fintech table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Txn ID</th>
+              <th>Customer (Synthetic)</th>
+              <th>Amount</th>
+              <th>Location</th>
+              <th>Timestamp</th>
+              <th>AI Risk</th>
+              <th>Status</th>
+              <th>Blockchain</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody">
+            <tr><td colspan="8" class="text-center text-secondary py-3">Loading transactions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- IoT ATM Security + Blockchain Verification -->
+    <section class="row g-3 mb-4">
+      <div id="iot-section" class="col-lg-6">
+        <div class="fintech-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0"><i class="bi bi-cpu text-info me-1"></i> ATM IoT Security Monitor</h5>
+            <span id="atmBadge" class="badge bg-secondary">NO DATA</span>
+          </div>
+          <div id="iotStatusDetails" class="small mb-3 p-3 rounded border border-secondary-subtle bg-dark bg-opacity-50">
+            Waiting for ESP32 or simulated sensor telemetry...
+          </div>
+          <div class="d-flex gap-2 mb-3">
+            <button id="simIotNormalBtn" class="btn btn-outline-info btn-sm">Simulate Normal Visit</button>
+            <button id="simIotIntrusionBtn" class="btn btn-outline-danger btn-sm">Simulate Door Intrusion</button>
+          </div>
+          <div id="iotLogsList" class="small text-secondary"></div>
+        </div>
+      </div>
+
+      <div id="blockchain-section" class="col-lg-6">
+        <div class="fintech-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0"><i class="bi bi-link-45deg text-primary me-1"></i> Blockchain Integrity Verification</h5>
+            <span id="bcVerifiedCountBadge" class="badge bg-primary">0 Verified</span>
+          </div>
+          <p class="small text-secondary mb-2">
+            Only SHA-256 transaction metadata hashes are stored on Hardhat Ethereum. Zero customer PII is stored on-chain.
+          </p>
+          <div class="small mb-3">
+            Contract: <span id="bcContractText" class="hash-mono">Not configured</span>
+          </div>
+          <div class="input-group input-group-sm mb-3">
+            <input type="text" id="verifyTxnInput" class="form-control form-control-dark" placeholder="Enter Txn Code (e.g. TXN-...)" />
+            <button id="verifyTxnBtn" class="btn btn-outline-primary">Verify On-Chain</button>
+          </div>
+          <div id="verifyResultBox" class="small p-3 rounded border border-secondary-subtle bg-dark bg-opacity-50 text-secondary">
+            Click "Verify" on any transaction or enter a transaction code above to check its SHA-256 hash against the smart contract.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Alerts -->
+    <section id="alerts-section" class="fintech-card p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-semibold mb-0"><i class="bi bi-bell text-warning me-1"></i> Security Alerts Feed</h5>
+        <span id="unresolvedAlertsBadge" class="badge bg-danger">0 Unresolved</span>
+      </div>
+      <div id="alertsList" class="list-group list-group-flush"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
